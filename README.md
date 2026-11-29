@@ -12,7 +12,8 @@ Every run of the program is one command. The program reads the command, does one
 
 - **`add`** logs time after the fact. It parses times like `2h`, `90m` or `1h30m` and appends one row to `data/sessions.csv`.
 - **`start` / `stop`** is a live timer. Since `start` and `stop` are two separate runs of the program, `start` writes the class and start time to `data/active.txt`, and `stop` reads that file, calculates the minutes, saves the session to `sessions.csv`, and deletes `active.txt`.
-- **`report`** reads `sessions.csv`, keeps only sessions from the current week (Monday to Sunday), and adds up the minutes per class.
+- **`goal`** sets a weekly goal for a class and saves it in `data/goals.csv` (one goal per class; setting it again replaces it).
+- **`report`** reads `sessions.csv`, keeps only sessions from the current week (Monday to Sunday), adds up the minutes per class, and shows each class's goal and progress percentage.
 - **`classes`** lists every class that has logged time.
 
 Class names are stored in upper case, so `cs180` and `CS180` count as the same class.
@@ -31,13 +32,14 @@ Diagram source: [system-diagram.drawio](docs/system-diagram.drawio)
 | `src/Session.java` | One study session and its CSV format |
 | `src/SessionStore.java` | Reads and writes `data/sessions.csv` |
 | `src/ActiveTimer.java` | Remembers a running timer in `data/active.txt` |
+| `src/GoalStore.java` | Reads and writes weekly goals in `data/goals.csv` |
 | `src/TimeParser.java` | Turns `2h` / `90m` / `1h30m` into minutes |
 
 ## Tech Stack
 
 - **Language:** Java (command line), JDK 17 or newer
 - **Libraries:** Java standard library only: `java.time` (timestamps, durations, weeks), `java.nio.file` (reading/writing files), `String.format` / `printf` (table output). No external libraries.
-- **Data storage:** `data/sessions.csv` (one row per session: `class,start,end,minutes`) and `data/active.txt` (a running timer)
+- **Data storage:** `data/sessions.csv` (one row per session: `class,start,end,minutes`), `data/active.txt` (a running timer) and `data/goals.csv` (one row per class: `class,minutes`)
 - **Tools:** Git/GitHub, draw.io
 
 ## Setup and Running
@@ -67,7 +69,8 @@ Diagram source: [system-diagram.drawio](docs/system-diagram.drawio)
 | `start <class>` | Start a live timer, e.g. `start CS180` |
 | `stop` | Stop the timer and save the session |
 | `add <class> <time>` | Log time after the fact, e.g. `add MA1610 2h`, `90m` or `1h30m` |
-| `report` | Show this week's time per class |
+| `goal <class> <time>` | Set a weekly goal, e.g. `goal CS180 6h` |
+| `report` | Show this week's time per class, with goals and progress |
 | `classes` | List every class with logged time |
 
 ### Example
@@ -85,13 +88,16 @@ Saved 90 min for MA1610.
 $ java -cp out Main add ENTR200 45m
 Saved 45 min for ENTR200.
 
+$ java -cp out Main goal CS180 6h
+Weekly goal for CS180 set to 6h.
+
 $ java -cp out Main report
 This week (Nov 23 - Nov 29)
-Class            Time
-CS180          0h 45m
-ENTR200        0h 45m
-MA1610         1h 30m
----------------------
+Class            Time     Goal  Progress
+CS180          0h 45m    6h 0m       12%
+ENTR200        0h 45m        -         -
+MA1610         1h 30m        -         -
+---------------------------------------
 Total           3h 0m
 
 $ java -cp out Main stop
@@ -111,7 +117,7 @@ Error: No timer is running. Start one with "start <class>".
 - [x] README with setup and examples
 
 **Version 2.0 (Schedule quadrant)**
-- [ ] Weekly goals per class
+- [x] Weekly goals per class (built on the `feature/weekly-goals` branch)
 - [ ] Reminders when I haven't studied
 - [ ] Edit / delete a wrong entry
 - [ ] Daily totals
