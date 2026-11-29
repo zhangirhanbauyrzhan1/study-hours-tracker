@@ -1,5 +1,6 @@
 /**
  * Entry point for the Study Hours Tracker command-line tool.
+ * Reads the command the user typed and hands it to the right part of the program.
  *
  * @author Zhanggirkhan Bauyrzhan
  * @version November 2026
@@ -7,7 +8,34 @@
 public class Main {
 
     public static void main(String[] args) {
-        printUsage();
+        if (args.length == 0) {
+            printUsage();
+            return;
+        }
+
+        // Commands are case-insensitive so "Report" and "report" both work.
+        String command = args[0].toLowerCase();
+        switch (command) {
+            case "start":
+                System.out.println("start: not implemented yet");
+                break;
+            case "stop":
+                System.out.println("stop: not implemented yet");
+                break;
+            case "add":
+                System.out.println("add: not implemented yet");
+                break;
+            case "report":
+                System.out.println("report: not implemented yet");
+                break;
+            case "classes":
+                System.out.println("classes: not implemented yet");
+                break;
+            default:
+                System.out.println("Unknown command: " + args[0]);
+                System.out.println();
+                printUsage();
+        }
     }
 
     /**
