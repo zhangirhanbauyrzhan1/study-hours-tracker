@@ -1,0 +1,35 @@
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Turns text like "2h", "90m" or "1h30m" into a number of minutes.
+ *
+ * @author Zhanggirkhan Bauyrzhan
+ * @version November 2026
+ */
+public class TimeParser {
+    // Optional hours part followed by an optional minutes part, e.g. 2h, 45m, 1h30m.
+    private static final Pattern TIME = Pattern.compile("(?:(\\d+)h)?(?:(\\d+)m)?");
+
+    /**
+     * Converts a time like "1h30m" into minutes.
+     *
+     * @param text the time the user typed
+     * @return the total minutes
+     * @throws IllegalArgumentException if the text is not a valid time or is zero
+     */
+    public static long toMinutes(String text) {
+        Matcher match = TIME.matcher(text.toLowerCase());
+        // The pattern also matches an empty string, so that case is rejected here.
+        if (text.isEmpty() || !match.matches()) {
+            throw new IllegalArgumentException("Invalid time \"" + text + "\". Use something like 2h, 90m or 1h30m.");
+        }
+        long hours = match.group(1) == null ? 0 : Long.parseLong(match.group(1));
+        long minutes = match.group(2) == null ? 0 : Long.parseLong(match.group(2));
+        long total = hours * 60 + minutes;
+        if (total == 0) {
+            throw new IllegalArgumentException("Time must be more than 0 minutes.");
+        }
+        return total;
+    }
+}
