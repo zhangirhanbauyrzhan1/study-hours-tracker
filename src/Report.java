@@ -17,9 +17,10 @@ public class Report {
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("MMM d");
 
     /**
-     * Prints hours per class for the current week, Monday through Sunday.
+     * Prints time per class for the current week, Monday through Sunday,
+     * next to each class's weekly goal if one is set.
      *
-     * @throws IOException if the session file cannot be read
+     * @throws IOException if a data file cannot be read
      */
     public static void printWeek() throws IOException {
         LocalDate monday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
@@ -35,18 +36,28 @@ public class Report {
             }
         }
 
+        // A class with a goal but no time yet still appears, so a 0h week is visible.
+        Map<String, Long> goals = GoalStore.loadAll();
+        for (String className : goals.keySet()) {
+            minutesPerClass.putIfAbsent(className, 0L);
+        }
+
         System.out.println("This week (" + monday.format(DAY) + " - " + sunday.format(DAY) + ")");
         if (minutesPerClass.isEmpty()) {
             System.out.println("No study time logged this week yet.");
             return;
         }
         long total = 0;
-        System.out.printf("%-12s %8s%n", "Class", "Time");
+        System.out.printf("%-12s %8s %8s %9s%n", "Class", "Time", "Goal", "Progress");
         for (Map.Entry<String, Long> entry : minutesPerClass.entrySet()) {
-            System.out.printf("%-12s %8s%n", entry.getKey(), formatMinutes(entry.getValue()));
-            total += entry.getValue();
+            long minutes = entry.getValue();
+            Long goal = goals.get(entry.getKey());
+            String goalText = goal == null ? "-" : formatMinutes(goal);
+            String progress = goal == null ? "-" : (minutes * 100 / goal) + "%";
+            System.out.printf("%-12s %8s %8s %9s%n", entry.getKey(), formatMinutes(minutes), goalText, progress);
+            total += minutes;
         }
-        System.out.println("---------------------");
+        System.out.println("---------------------------------------");
         System.out.printf("%-12s %8s%n", "Total", formatMinutes(total));
     }
 

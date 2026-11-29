@@ -73,6 +73,21 @@ public class Tracker {
     }
 
     /**
+     * Sets a weekly goal for a class, e.g. "goal CS180 6h".
+     * A goal can be up to a full week of hours, unlike a single session.
+     *
+     * @param className the class
+     * @param time      the weekly goal, e.g. 6h
+     * @throws IOException if the goal cannot be saved
+     */
+    public static void setGoal(String className, String time) throws IOException {
+        className = cleanClassName(className);
+        long minutes = TimeParser.toMinutes(time, 7 * 24 * 60);
+        GoalStore.setGoal(className, minutes);
+        System.out.println("Weekly goal for " + className + " set to " + time.toLowerCase() + ".");
+    }
+
+    /**
      * Makes class names consistent so "cs180" and "CS180" are counted as the same class.
      * Commas are rejected because they would break the CSV columns.
      *
