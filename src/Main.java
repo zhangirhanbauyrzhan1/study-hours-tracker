@@ -14,18 +14,37 @@ public class Main {
             printUsage();
             return;
         }
+        // All errors are caught here in one place, so every command reports
+        // problems the same way and the program never ends with a stack trace.
+        try {
+            run(args);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println("Error: " + e.getMessage());
+        } catch (IOException e) {
+            System.out.println("Error: could not read or write the data files (" + e.getMessage() + ").");
+        }
+    }
 
+    /**
+     * Sends the command to the matching Tracker method.
+     *
+     * @param args the full command line, e.g. [add, MA1610, 2h]
+     * @throws IOException if a data file cannot be used
+     */
+    private static void run(String[] args) throws IOException {
         // Commands are case-insensitive so "Report" and "report" both work.
         String command = args[0].toLowerCase();
         switch (command) {
             case "start":
-                System.out.println("start: not implemented yet");
+                requireArgs(args, 2, "start <class>, e.g. start CS180");
+                Tracker.start(args[1]);
                 break;
             case "stop":
-                System.out.println("stop: not implemented yet");
+                Tracker.stop();
                 break;
             case "add":
-                runAdd(args);
+                requireArgs(args, 3, "add <class> <time>, e.g. add MA1610 2h");
+                Tracker.add(args[1], args[2]);
                 break;
             case "report":
                 System.out.println("report: not implemented yet");
@@ -41,21 +60,15 @@ public class Main {
     }
 
     /**
-     * Checks the arguments for "add" and runs it, turning any problem into a clear message.
+     * Stops a command early if the wrong number of arguments was given.
      *
-     * @param args the full command line, e.g. [add, MA1610, 2h]
+     * @param args     the full command line
+     * @param expected how many words the command needs, including the command itself
+     * @param usage    the correct form of the command
      */
-    private static void runAdd(String[] args) {
-        if (args.length != 3) {
-            System.out.println("Usage: add <class> <time>, e.g. add MA1610 2h");
-            return;
-        }
-        try {
-            Tracker.add(args[1], args[2]);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Error: " + e.getMessage());
-        } catch (IOException e) {
-            System.out.println("Error: could not save the session (" + e.getMessage() + ").");
+    private static void requireArgs(String[] args, int expected, String usage) {
+        if (args.length != expected) {
+            throw new IllegalArgumentException("Usage: " + usage);
         }
     }
 
