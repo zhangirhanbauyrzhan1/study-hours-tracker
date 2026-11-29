@@ -47,10 +47,10 @@ public class Main {
                 Tracker.add(args[1], args[2]);
                 break;
             case "report":
-                System.out.println("report: not implemented yet");
+                Report.printWeek();
                 break;
             case "classes":
-                System.out.println("classes: not implemented yet");
+                Report.printClasses();
                 break;
             default:
                 System.out.println("Unknown command: " + args[0]);
