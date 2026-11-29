@@ -46,6 +46,10 @@ public class Main {
                 requireArgs(args, 3, "add <class> <time>, e.g. add MA1610 2h");
                 Tracker.add(args[1], args[2]);
                 break;
+            case "goal":
+                requireArgs(args, 3, "goal <class> <time>, e.g. goal CS180 6h");
+                Tracker.setGoal(args[1], args[2]);
+                break;
             case "report":
                 Report.printWeek();
                 break;
@@ -82,6 +86,7 @@ public class Main {
         System.out.println("  start <class>        start a live timer, e.g. start CS180");
         System.out.println("  stop                 stop the timer and save the session");
         System.out.println("  add <class> <time>   log time after the fact, e.g. add MA1610 2h or 90m");
+        System.out.println("  goal <class> <time>  set a weekly goal, e.g. goal CS180 6h");
         System.out.println("  report               show this week's hours per class");
         System.out.println("  classes              list every class with logged time");
     }
