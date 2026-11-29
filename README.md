@@ -2,49 +2,127 @@
 
 A Java command-line tool that logs study time per class and shows where my study hours actually go each week.
 
-## Project Goal
+## The Problem
 
-I spend a lot of time studying, but I have no idea how that time is split between my classes. This tool records every study session so I can see real numbers instead of guessing.
+I spend a lot of time studying, but I have no idea how that time is split between my classes. Without real numbers, I can't tell whether a class is getting too much or too little of my time until a bad grade tells me. This tool records every study session so I can see real numbers instead of guessing.
 
-## MVP Scope
+## How It Works
 
-- **Live timer:** `start CS180` begins a session, `stop` ends it and saves it
-- **Manual add:** `add MA1610 2h` (or `90m`) logs a session after the fact
-- **Weekly report:** `report` shows hours per class for the current week, plus a total
-- **List of classes:** `classes` shows every class that has logged time
+Every run of the program is one command. The program reads the command, does one job, and exits.
 
-## Future Plans (V2.0+)
+- **`add`** logs time after the fact. It parses times like `2h`, `90m` or `1h30m` and appends one row to `data/sessions.csv`.
+- **`start` / `stop`** is a live timer. Since `start` and `stop` are two separate runs of the program, `start` writes the class and start time to `data/active.txt`, and `stop` reads that file, calculates the minutes, saves the session to `sessions.csv`, and deletes `active.txt`.
+- **`report`** reads `sessions.csv`, keeps only sessions from the current week (Monday to Sunday), and adds up the minutes per class.
+- **`classes`** lists every class that has logged time.
 
-- Weekly goals per class (e.g., `CS180: 4.5h / 6h`)
-- Reminders when I haven't studied
-- Edit or delete a wrong entry
-- Daily totals
-- Study streaks
-- Bar charts in the terminal
+Class names are stored in upper case, so `cs180` and `CS180` count as the same class.
+
+![System Diagram](docs/system-diagram.png)
+
+Diagram source: [system-diagram.drawio](docs/system-diagram.drawio)
+
+### Code structure
+
+| File | Responsibility |
+|---|---|
+| `src/Main.java` | Reads the command and routes it; prints all errors in one place |
+| `src/Tracker.java` | The `add`, `start` and `stop` commands |
+| `src/Report.java` | The `report` and `classes` commands |
+| `src/Session.java` | One study session and its CSV format |
+| `src/SessionStore.java` | Reads and writes `data/sessions.csv` |
+| `src/ActiveTimer.java` | Remembers a running timer in `data/active.txt` |
+| `src/TimeParser.java` | Turns `2h` / `90m` / `1h30m` into minutes |
 
 ## Tech Stack
 
-- **Language:** Java (command line)
-- **Libraries:** Java standard library only: `java.time`, `java.nio.file`, `String.format`
-- **Data storage:** `data/sessions.csv` (one row per session: `class,start,end,minutes`) and `data/active.txt` for a running timer
-- **Data sources:** none, all data is entered by the user
+- **Language:** Java (command line), JDK 17 or newer
+- **Libraries:** Java standard library only: `java.time` (timestamps, durations, weeks), `java.nio.file` (reading/writing files), `String.format` / `printf` (table output). No external libraries.
+- **Data storage:** `data/sessions.csv` (one row per session: `class,start,end,minutes`) and `data/active.txt` (a running timer)
 - **Tools:** Git/GitHub, draw.io
 
-## Project Structure
+## Setup and Running
+
+1. Install a JDK, version 17 or newer. Check with:
+   ```
+   java -version
+   ```
+2. Clone the repo and go into it:
+   ```
+   git clone https://github.com/zhangirhanbauyrzhan1/study-hours-tracker.git
+   cd study-hours-tracker
+   ```
+3. Compile:
+   ```
+   javac -d out src/*.java
+   ```
+4. Run a command (always from the repo folder, since the data files are saved in `data/`):
+   ```
+   java -cp out Main <command>
+   ```
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `start <class>` | Start a live timer, e.g. `start CS180` |
+| `stop` | Stop the timer and save the session |
+| `add <class> <time>` | Log time after the fact, e.g. `add MA1610 2h`, `90m` or `1h30m` |
+| `report` | Show this week's time per class |
+| `classes` | List every class with logged time |
+
+### Example
 
 ```
-src/     Java source code
-data/    CSV data files
-docs/    Eisenhower matrix and system diagram
+$ java -cp out Main start CS180
+Timer started for CS180.
+
+$ java -cp out Main stop
+Session saved: CS180, 45 min.
+
+$ java -cp out Main add MA1610 1h30m
+Saved 90 min for MA1610.
+
+$ java -cp out Main add ENTR200 45m
+Saved 45 min for ENTR200.
+
+$ java -cp out Main report
+This week (Nov 23 - Nov 29)
+Class            Time
+CS180          0h 45m
+ENTR200        0h 45m
+MA1610         1h 30m
+---------------------
+Total           3h 0m
+
+$ java -cp out Main stop
+Error: No timer is running. Start one with "start <class>".
 ```
+
+## Roadmap
+
+**MVP**
+- [x] Project setup and usage message
+- [x] Session class and CSV storage
+- [x] Command routing
+- [x] Manual `add`
+- [x] Live timer (`start` / `stop`)
+- [x] Weekly report and class list
+- [x] Edge cases: missing file, corrupted rows, class name case, times over 24h
+- [x] README with setup and examples
+
+**Version 2.0 (Schedule quadrant)**
+- [ ] Weekly goals per class
+- [ ] Reminders when I haven't studied
+- [ ] Edit / delete a wrong entry
+- [ ] Daily totals
+- [ ] Study streaks
+- [ ] Bar charts in the terminal
+
+## Demo
+
+Video walkthrough: *link coming soon*
 
 ## Planning Documents
 
 - [Eisenhower Matrix](docs/eisenhower-matrix.md)
-- [System Diagram](docs/system-diagram.png) (source: [system-diagram.drawio](docs/system-diagram.drawio))
-
-![System Diagram](docs/system-diagram.png)
-
-## Usage
-
-*Coming soon, once the MVP is built.*
+- [System Diagram](docs/system-diagram.png)
