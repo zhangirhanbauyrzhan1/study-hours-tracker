@@ -1,0 +1,6 @@
+# compiled classes
+out/
+
+# personal study data created when the program runs
+data/*.csv
+data/active.txt
