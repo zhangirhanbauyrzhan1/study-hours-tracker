@@ -37,11 +37,18 @@ public class ActiveTimer {
      *
      * @return the class name and start time of the running timer
      * @throws IOException if the file cannot be read
+     * @throws IllegalStateException if the file is damaged; it is deleted so the user can start fresh
      */
     public static Session read() throws IOException {
-        String[] parts = Files.readString(FILE).trim().split(",");
-        LocalDateTime start = LocalDateTime.parse(parts[1]);
-        return new Session(parts[0], start, start, 0);
+        try {
+            String[] parts = Files.readString(FILE).trim().split(",");
+            LocalDateTime start = LocalDateTime.parse(parts[1]);
+            return new Session(parts[0], start, start, 0);
+        } catch (RuntimeException e) {
+            clear();
+            throw new IllegalStateException("The running timer was unreadable and has been reset. "
+                    + "Start it again with \"start <class>\".");
+        }
     }
 
     public static void clear() throws IOException {

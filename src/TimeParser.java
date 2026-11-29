@@ -9,14 +9,16 @@ import java.util.regex.Pattern;
  */
 public class TimeParser {
     // Optional hours part followed by an optional minutes part, e.g. 2h, 45m, 1h30m.
-    private static final Pattern TIME = Pattern.compile("(?:(\\d+)h)?(?:(\\d+)m)?");
+    private static final Pattern TIME = Pattern.compile("(?:(\\d{1,4})h)?(?:(\\d{1,5})m)?");
+    // No single study session is longer than a day, so anything bigger is a typo.
+    private static final long MAX_MINUTES = 24 * 60;
 
     /**
      * Converts a time like "1h30m" into minutes.
      *
      * @param text the time the user typed
      * @return the total minutes
-     * @throws IllegalArgumentException if the text is not a valid time or is zero
+     * @throws IllegalArgumentException if the text is not a valid time, is zero or is over 24 hours
      */
     public static long toMinutes(String text) {
         Matcher match = TIME.matcher(text.toLowerCase());
@@ -29,6 +31,9 @@ public class TimeParser {
         long total = hours * 60 + minutes;
         if (total == 0) {
             throw new IllegalArgumentException("Time must be more than 0 minutes.");
+        }
+        if (total > MAX_MINUTES) {
+            throw new IllegalArgumentException("Time can be at most 24h for one session.");
         }
         return total;
     }

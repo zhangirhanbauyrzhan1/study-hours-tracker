@@ -30,14 +30,31 @@ public class SessionStore {
 
     /**
      * Reads every saved session.
+     * A missing file just means nothing has been logged yet, so it returns an empty list.
+     * Rows that cannot be parsed (for example after editing the CSV by hand) are skipped
+     * with a warning, so one bad line does not make all the other data unreadable.
      *
-     * @return all sessions in the order they were saved
+     * @return all valid sessions in the order they were saved
      * @throws IOException if the file exists but cannot be read
      */
     public static List<Session> loadAll() throws IOException {
         List<Session> sessions = new ArrayList<>();
+        if (!Files.exists(FILE)) {
+            return sessions;
+        }
+        int skipped = 0;
         for (String line : Files.readAllLines(FILE)) {
-            sessions.add(Session.fromCsv(line));
+            if (line.isBlank()) {
+                continue;
+            }
+            try {
+                sessions.add(Session.fromCsv(line));
+            } catch (RuntimeException e) {
+                skipped++;
+            }
+        }
+        if (skipped > 0) {
+            System.out.println("Warning: skipped " + skipped + " unreadable line(s) in " + FILE + ".");
         }
         return sessions;
     }

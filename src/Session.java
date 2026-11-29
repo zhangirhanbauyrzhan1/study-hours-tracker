@@ -27,10 +27,6 @@ public class Session {
         return start;
     }
 
-    public LocalDateTime getEnd() {
-        return end;
-    }
-
     public long getMinutes() {
         return minutes;
     }
@@ -50,9 +46,13 @@ public class Session {
      *
      * @param line the CSV row
      * @return the session stored in that row
+     * @throws IllegalArgumentException if the row does not have exactly four values
      */
     public static Session fromCsv(String line) {
         String[] parts = line.split(",");
+        if (parts.length != 4) {
+            throw new IllegalArgumentException("Expected 4 values but found " + parts.length);
+        }
         return new Session(parts[0],
                 LocalDateTime.parse(parts[1]),
                 LocalDateTime.parse(parts[2]),

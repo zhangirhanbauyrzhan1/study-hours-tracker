@@ -1,6 +1,7 @@
 import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 /**
  * Carries out each command the user can type.
@@ -11,6 +12,7 @@ import java.time.LocalDateTime;
  * @version November 2026
  */
 public class Tracker {
+    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("MMM d, HH:mm");
 
     /**
      * Logs a session after the fact, e.g. "add MA1610 2h".
@@ -22,6 +24,7 @@ public class Tracker {
      * @throws IOException if the session cannot be saved
      */
     public static void add(String className, String time) throws IOException {
+        className = cleanClassName(className);
         long minutes = TimeParser.toMinutes(time);
         LocalDateTime end = now();
         LocalDateTime start = end.minusMinutes(minutes);
@@ -36,10 +39,11 @@ public class Tracker {
      * @throws IOException if the timer cannot be saved
      */
     public static void start(String className) throws IOException {
+        className = cleanClassName(className);
         if (ActiveTimer.isRunning()) {
             Session running = ActiveTimer.read();
             throw new IllegalStateException("A timer is already running for " + running.getClassName()
-                    + " (started " + running.getStart() + "). Run \"stop\" first.");
+                    + " (started " + running.getStart().format(CLOCK) + "). Run \"stop\" first.");
         }
         ActiveTimer.begin(className, now());
         System.out.println("Timer started for " + className + ".");
@@ -66,6 +70,22 @@ public class Tracker {
         }
         SessionStore.save(new Session(running.getClassName(), running.getStart(), end, minutes));
         System.out.println("Session saved: " + running.getClassName() + ", " + minutes + " min.");
+    }
+
+    /**
+     * Makes class names consistent so "cs180" and "CS180" are counted as the same class.
+     * Commas are rejected because they would break the CSV columns.
+     *
+     * @param name the class name the user typed
+     * @return the name in upper case
+     * @throws IllegalArgumentException if the name is empty or contains a comma
+     */
+    private static String cleanClassName(String name) {
+        String cleaned = name.trim().toUpperCase();
+        if (cleaned.isEmpty() || cleaned.contains(",")) {
+            throw new IllegalArgumentException("Class name can't be empty or contain a comma.");
+        }
+        return cleaned;
     }
 
     /**
