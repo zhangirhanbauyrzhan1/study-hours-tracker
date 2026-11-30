@@ -126,7 +126,7 @@ Error: No timer is running. Start one with "start <class>".
 
 ## Demo
 
-Video walkthrough: *link coming soon*
+Video walkthrough: https://youtu.be/hfJo3GX5fYM
 
 ## Planning Documents
 
